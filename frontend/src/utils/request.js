@@ -30,7 +30,6 @@ request.interceptors.response.use(
     if (data.success) {
       return data.data
     } else {
-      ElMessage.error(data.message || '请求失败')
       return Promise.reject(new Error(data.message || '请求失败'))
     }
   },
@@ -44,19 +43,19 @@ request.interceptors.response.use(
           router.push('/login')
           break
         case 403:
-          ElMessage.error('没有权限访问')
+          console.error('没有权限访问')
           break
         case 404:
-          ElMessage.error('请求的资源不存在')
+          console.error('请求的资源不存在')
           break
         case 500:
-          ElMessage.error('服务器内部错误')
+          console.error('服务器内部错误:', error.response.data?.message)
           break
         default:
-          ElMessage.error(error.response.data?.message || '请求失败')
+          console.error('请求失败:', error.response.data?.message)
       }
     } else {
-      ElMessage.error('网络错误，请检查网络连接')
+      console.error('网络错误，请检查网络连接')
     }
     return Promise.reject(error)
   }
