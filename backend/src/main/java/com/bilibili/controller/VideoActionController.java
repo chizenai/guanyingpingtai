@@ -22,9 +22,13 @@ public class VideoActionController {
     
     @GetMapping("/{videoId}/actions")
     public ApiResponse<VideoActionDTO> getVideoActions(@PathVariable Long videoId) {
-        User currentUser = authService.getCurrentUser();
-        VideoActionDTO actions = videoActionService.getVideoActions(videoId, currentUser);
-        return ApiResponse.success(actions);
+        try {
+            User currentUser = authService.getCurrentUser();
+            VideoActionDTO actions = videoActionService.getVideoActions(videoId, currentUser);
+            return ApiResponse.success(actions);
+        } catch (Exception e) {
+            return ApiResponse.error("获取视频状态失败: " + e.getMessage());
+        }
     }
     
     @PostMapping("/{videoId}/like")
