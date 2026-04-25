@@ -48,6 +48,11 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        if (userRepository.count() > 0) {
+            System.out.println("=== 数据已存在，跳过初始化 ===");
+            return;
+        }
+        
         System.out.println("=== 开始初始化数据 ===");
         
         List<User> users = initUsers();

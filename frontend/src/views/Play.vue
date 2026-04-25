@@ -263,6 +263,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import Player from 'xgplayer'
 import HlsPlugin from 'xgplayer-hls'
+import DanmuPlugin from 'xgplayer/es/plugins/danmu'
+import 'xgplayer/es/plugins/danmu/index.css'
 import { useUserStore } from '@/stores/user'
 import { 
   getVideoById, 
@@ -275,7 +277,7 @@ import {
   getVideoProgress,
   saveVideoProgress,
   getDanmakus,
-  sendDanmaku
+  sendDanmaku as sendDanmakuApi
 } from '@/api/video'
 import { getComments, getReplies, createComment, toggleCommentLike } from '@/api/comment'
 import { toggleFollow, getUserStats } from '@/api/user'
@@ -361,6 +363,15 @@ const initPlayer = async () => {
   
   const sampleVideoUrl = 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4'
   
+  const danmuComments = danmakuList.value.map(d => ({
+    id: d.id,
+    time: d.time,
+    text: d.content,
+    color: d.color || '#ffffff',
+    type: d.type || 'scroll',
+    fontSize: d.fontSize || 25
+  }))
+  
   const config = {
     id: 'xgplayer',
     url: video.value.videoUrl || sampleVideoUrl,
@@ -380,7 +391,15 @@ const initPlayer = async () => {
     controls: true,
     marginControls: true,
     textTrack: [],
-    plugins: [],
+    plugins: [DanmuPlugin],
+    danmu: {
+      comments: danmuComments,
+      defaultOpen: true,
+      area: { start: 0, end: 0.8 },
+      channelSize: 24,
+      fontSize: 25,
+      opacity: 1
+    },
     defaultPlaybackRate: 1,
     playbackRate: [0.5, 0.75, 1, 1.25, 1.5, 2],
     defaultQuality: 1,
@@ -485,6 +504,18 @@ const loadDanmakus = async () => {
     danmakuList.value = danmakus
     
     if (player && danmakus.length > 0) {
+      const danmuPlugin = player.getPlugin('danmu')
+      if (danmuPlugin) {
+        const comments = danmakus.map(d => ({
+          id: d.id,
+          time: d.time,
+          text: d.content,
+          color: d.color || '#ffffff',
+          type: d.type || 'scroll',
+          fontSize: d.fontSize || 25
+        }))
+        danmuPlugin.updateComments(comments, true)
+      }
     }
   } catch (error) {
     console.error('Failed to load danmakus:', error)
@@ -496,7 +527,7 @@ const sendDanmaku = async () => {
   
   try {
     const currentTime = player ? player.currentTime : 0
-    await sendDanmaku({
+    await sendDanmakuApi({
       videoId: video.value.id,
       time: currentTime,
       content: danmakuInput.value.trim(),
@@ -504,6 +535,19 @@ const sendDanmaku = async () => {
       type: 'scroll',
       fontSize: 25
     })
+    
+    if (player) {
+      const danmuPlugin = player.getPlugin('danmu')
+      if (danmuPlugin) {
+        danmuPlugin.sendComment({
+          time: currentTime,
+          text: danmakuInput.value.trim(),
+          color: danmakuColor.value,
+          type: 'scroll',
+          fontSize: 25
+        })
+      }
+    }
     
     danmakuInput.value = ''
     ElMessage.success('弹幕发送成功')
