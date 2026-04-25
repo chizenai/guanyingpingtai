@@ -364,12 +364,15 @@ const initPlayer = async () => {
   const sampleVideoUrl = 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4'
   
   const danmuComments = danmakuList.value.map(d => ({
-    id: d.id,
-    time: d.time,
-    text: d.content,
-    color: d.color || '#ffffff',
-    type: d.type || 'scroll',
-    fontSize: d.fontSize || 25
+    duration: 15000,
+    id: d.id.toString(),
+    start: Math.floor(d.time * 1000),
+    txt: d.content,
+    mode: d.type || 'scroll',
+    style: {
+      color: d.color || '#ffffff',
+      fontSize: `${d.fontSize || 25}px`
+    }
   }))
   
   const config = {
@@ -507,12 +510,15 @@ const loadDanmakus = async () => {
       const danmuPlugin = player.getPlugin('danmu')
       if (danmuPlugin) {
         const comments = danmakus.map(d => ({
-          id: d.id,
-          time: d.time,
-          text: d.content,
-          color: d.color || '#ffffff',
-          type: d.type || 'scroll',
-          fontSize: d.fontSize || 25
+          duration: 15000,
+          id: d.id.toString(),
+          start: Math.floor(d.time * 1000),
+          txt: d.content,
+          mode: d.type || 'scroll',
+          style: {
+            color: d.color || '#ffffff',
+            fontSize: `${d.fontSize || 25}px`
+          }
         }))
         danmuPlugin.updateComments(comments, true)
       }
@@ -540,11 +546,15 @@ const sendDanmaku = async () => {
       const danmuPlugin = player.getPlugin('danmu')
       if (danmuPlugin) {
         danmuPlugin.sendComment({
-          time: currentTime,
-          text: danmakuInput.value.trim(),
-          color: danmakuColor.value,
-          type: 'scroll',
-          fontSize: 25
+          duration: 15000,
+          id: Date.now().toString(),
+          start: Math.floor(currentTime * 1000),
+          txt: danmakuInput.value.trim(),
+          mode: 'scroll',
+          style: {
+            color: danmakuColor.value,
+            fontSize: '25px'
+          }
         })
       }
     }
