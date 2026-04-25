@@ -78,22 +78,26 @@ public class FollowController {
     
     @GetMapping("/{userId}/stats")
     public ApiResponse<Map<String, Object>> getUserStats(@PathVariable Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("用户不存在"));
-        
-        User currentUser = authService.getCurrentUser();
-        Long followerCount = followService.getFollowerCount(user);
-        Long followingCount = followService.getFollowingCount(user);
-        
-        boolean isFollowed = false;
-        if (currentUser != null && !currentUser.getId().equals(userId)) {
-            isFollowed = followService.isFollowing(currentUser, user);
+        try {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("用户不存在"));
+            
+            User currentUser = authService.getCurrentUser();
+            Long followerCount = followService.getFollowerCount(user);
+            Long followingCount = followService.getFollowingCount(user);
+            
+            boolean isFollowed = false;
+            if (currentUser != null && !currentUser.getId().equals(userId)) {
+                isFollowed = followService.isFollowing(currentUser, user);
+            }
+            
+            return ApiResponse.success(Map.of(
+                "followerCount", followerCount,
+                "followingCount", followingCount,
+                "isFollowed", isFollowed
+            ));
+        } catch (Exception e) {
+            return ApiResponse.error("获取用户统计失败: " + e.getMessage());
         }
-        
-        return ApiResponse.success(Map.of(
-            "followerCount", followerCount,
-            "followingCount", followingCount,
-            "isFollowed", isFollowed
-        ));
     }
 }

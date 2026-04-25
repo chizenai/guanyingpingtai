@@ -279,7 +279,7 @@ import {
   getDanmakus,
   sendDanmaku as sendDanmakuApi
 } from '@/api/video'
-import { getComments, getReplies, createComment, toggleCommentLike } from '@/api/comment'
+import { getComments, getReplies, createComment, toggleCommentLike as toggleCommentLikeApi } from '@/api/comment'
 import { toggleFollow, getUserStats } from '@/api/user'
 
 const route = useRoute()
@@ -777,7 +777,7 @@ const toggleCommentLike = async (comment) => {
   }
   
   try {
-    const result = await toggleCommentLike(comment.id)
+    const result = await toggleCommentLikeApi(comment.id)
     comment.isLiked = result.isLiked
     comment.likeCount = result.isLiked ? (comment.likeCount || 0) + 1 : Math.max(0, (comment.likeCount || 0) - 1)
   } catch (error) {

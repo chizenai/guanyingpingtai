@@ -70,7 +70,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { getVideosByType } from '@/api/video'
+import { getVideosByType, getVideosByCategory } from '@/api/video'
 import { getCategoriesByType } from '@/api/category'
 
 const router = useRouter()
@@ -99,13 +99,21 @@ const loadCategories = async () => {
   }
 }
 
-const loadLiveStreams = async () => {
+const loadLiveStreams = async (categoryId = activeCategory.value) => {
   loading.value = true
   try {
-    const result = await getVideosByType('live', {
-      page: 0,
-      size: 12
-    })
+    let result
+    if (categoryId === 'all') {
+      result = await getVideosByType('live', {
+        page: 0,
+        size: 12
+      })
+    } else {
+      result = await getVideosByCategory(parseInt(categoryId), {
+        page: 0,
+        size: 12
+      })
+    }
     const videos = result.content || result || []
     
     liveList.value = videos.map((v) => ({
@@ -143,8 +151,8 @@ const generateMockLiveStreams = () => {
   }))
 }
 
-const handleTabClick = () => {
-  loadLiveStreams()
+const handleTabClick = (tab) => {
+  loadLiveStreams(tab.paneName)
 }
 
 onMounted(() => {
