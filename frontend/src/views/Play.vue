@@ -120,7 +120,7 @@
       
       <div class="comment-section">
         <div class="comment-header">
-          <span class="comment-title">评论 ({{ commentTotal })</span>
+          <span class="comment-title">评论 ({{ commentTotal }})</span>
         </div>
         
         <div class="comment-input-area" v-if="isLoggedIn">

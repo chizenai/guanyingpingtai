@@ -29,10 +29,15 @@ com\bilibili\security\JwtTokenUtil.class
 com\bilibili\service\AuthService.class
 com\bilibili\config\SecurityConfig.class
 com\bilibili\controller\CommentController.class
+com\bilibili\service\RateLimitService$SimpleRateLimiter.class
 com\bilibili\controller\VideoController.class
+com\bilibili\config\DataInitializer.class
+com\bilibili\controller\VideoActionController.class
 com\bilibili\repository\CommentLikeRepository.class
 com\bilibili\service\LoginAttemptService.class
+com\bilibili\service\VideoActionService.class
 com\bilibili\service\VideoProgressService.class
+com\bilibili\repository\FavoriteRepository.class
 com\bilibili\repository\VideoRepository.class
 com\bilibili\dto\SendDanmakuRequest.class
 com\bilibili\dto\VideoQualityDTO.class
@@ -40,6 +45,7 @@ com\bilibili\repository\DanmakuRepository.class
 com\bilibili\dto\LoginResponse.class
 com\bilibili\entity\Danmaku.class
 com\bilibili\repository\FollowRepository.class
+com\bilibili\service\LoginAttemptService$AttemptInfo.class
 com\bilibili\config\CorsConfig.class
 com\bilibili\dto\VideoProgressDTO.class
 com\bilibili\entity\FavoriteFolder.class
