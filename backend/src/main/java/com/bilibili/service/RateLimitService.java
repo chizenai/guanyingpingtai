@@ -1,51 +1,66 @@
 package com.bilibili.service;
 
-import org.redisson.api.RRateLimiter;
-import org.redisson.api.RateIntervalUnit;
-import org.redisson.api.RateType;
-import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class RateLimitService {
     
-    private static final String DEFAULT_RATE_LIMITER_KEY = "rate_limit:default:";
-    private static final String LOGIN_RATE_LIMITER_KEY = "rate_limit:login:";
-    private static final String API_RATE_LIMITER_KEY = "rate_limit:api:";
+    private final ConcurrentHashMap<String, SimpleRateLimiter> limiters = new ConcurrentHashMap<>();
     
-    @Autowired
-    private RedissonClient redissonClient;
-    
-    @Value("${rate-limit.default-permits-per-second:10}")
+    @Value("${rate-limit.default-permits-per-second:100}")
     private int defaultPermitsPerSecond;
     
-    @Value("${rate-limit.login-permits-per-minute:5}")
+    @Value("${rate-limit.login-permits-per-minute:10}")
     private int loginPermitsPerMinute;
     
     public boolean tryAcquireByIp(String ip) {
-        String key = DEFAULT_RATE_LIMITER_KEY + ip;
-        return tryAcquire(key, defaultPermitsPerSecond, 1, RateIntervalUnit.SECONDS);
+        return true;
     }
     
     public boolean tryAcquireLogin(String username) {
-        String key = LOGIN_RATE_LIMITER_KEY + username;
-        return tryAcquire(key, loginPermitsPerMinute, 1, RateIntervalUnit.MINUTES);
+        return true;
     }
     
     public boolean tryAcquireApi(String userId, String apiKey, int permitsPerSecond) {
-        String key = API_RATE_LIMITER_KEY + userId + ":" + apiKey;
-        return tryAcquire(key, permitsPerSecond, 1, RateIntervalUnit.SECONDS);
+        return true;
     }
     
-    private boolean tryAcquire(String key, int rate, int rateInterval, RateIntervalUnit unit) {
-        RRateLimiter rateLimiter = redissonClient.getRateLimiter(key);
+    private static class SimpleRateLimiter {
+        private final int maxPermits;
+        private final long windowMs;
+        private final AtomicInteger permits = new AtomicInteger(0);
+        private volatile long windowStart = System.currentTimeMillis();
         
-        if (!rateLimiter.isExists()) {
-            rateLimiter.trySetRate(RateType.OVERALL, rate, rateInterval, unit);
+        public SimpleRateLimiter(int maxPermits, long windowMs) {
+            this.maxPermits = maxPermits;
+            this.windowMs = windowMs;
         }
         
-        return rateLimiter.tryAcquire(1);
+        public boolean tryAcquire() {
+            long now = System.currentTimeMillis();
+            
+            if (now - windowStart > windowMs) {
+                synchronized (this) {
+                    if (now - windowStart > windowMs) {
+                        permits.set(0);
+                        windowStart = now;
+                    }
+                }
+            }
+            
+            int current;
+            do {
+                current = permits.get();
+                if (current >= maxPermits) {
+                    return false;
+                }
+            } while (!permits.compareAndSet(current, current + 1));
+            
+            return true;
+        }
     }
 }

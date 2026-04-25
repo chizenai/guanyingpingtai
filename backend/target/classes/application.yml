@@ -6,7 +6,7 @@ spring:
     url: jdbc:mysql://localhost:3306/bilibili_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
-    password: root
+    password: 123456
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -15,11 +15,6 @@ spring:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.MySQL8Dialect
-  data:
-    redis:
-      host: localhost
-      port: 6379
-      database: 0
 
 jwt:
   secret: bilibili-video-platform-jwt-secret-key-2024-very-long-secret-for-security
@@ -28,11 +23,11 @@ jwt:
 
 rate-limit:
   enabled: true
-  default-permits-per-second: 10
-  login-permits-per-minute: 5
+  default-permits-per-second: 100
+  login-permits-per-minute: 10
 
 login:
-  max-failed-attempts: 5
+  max-failed-attempts: 10
   lock-duration-minutes: 30
 
 password:
