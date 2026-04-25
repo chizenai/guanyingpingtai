@@ -19,7 +19,7 @@
     </div>
     
     <div class="category-tabs">
-      <el-tabs v-model="activeCategory" @tab-click="handleTabClick">
+      <el-tabs v-model="activeCategory">
         <el-tab-pane label="全部" name="all" />
         <el-tab-pane 
           v-for="cat in liveCategories" 
@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getVideosByType, getVideosByCategory } from '@/api/video'
 import { getCategoriesByType } from '@/api/category'
@@ -151,9 +151,9 @@ const generateMockLiveStreams = () => {
   }))
 }
 
-const handleTabClick = (tab) => {
-  loadLiveStreams(tab.paneName)
-}
+watch(activeCategory, () => {
+  loadLiveStreams()
+})
 
 onMounted(() => {
   loadCategories()
