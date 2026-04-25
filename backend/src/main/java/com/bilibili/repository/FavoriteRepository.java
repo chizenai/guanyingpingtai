@@ -28,5 +28,7 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
     
     Long countByUser(User user);
     
+    Long countByVideo(Video video);
+    
     void deleteByVideoAndUser(Video video, User user);
 }

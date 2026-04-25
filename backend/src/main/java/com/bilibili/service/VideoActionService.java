@@ -57,7 +57,7 @@ public class VideoActionService {
         }
         
         dto.setCoinCount(coinRepository.countByVideo(video));
-        dto.setFavoriteCount(favoriteRepository.countByUser(video));
+        dto.setFavoriteCount(favoriteRepository.countByVideo(video));
         
         return dto;
     }
