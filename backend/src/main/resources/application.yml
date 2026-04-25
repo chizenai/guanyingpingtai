@@ -3,14 +3,10 @@ server:
 
 spring:
   datasource:
-    url: jdbc:h2:mem:bilibili_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: 
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+    url: jdbc:mysql://localhost:3306/bilibili_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -18,11 +14,33 @@ spring:
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.H2Dialect
+        dialect: org.hibernate.dialect.MySQL8Dialect
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
 
 jwt:
-  secret: bilibili-video-platform-jwt-secret-key-2024-very-long-secret
+  secret: bilibili-video-platform-jwt-secret-key-2024-very-long-secret-for-security
   expiration: 86400000
+  refresh-expiration: 604800000
+
+rate-limit:
+  enabled: true
+  default-permits-per-second: 10
+  login-permits-per-minute: 5
+
+login:
+  max-failed-attempts: 5
+  lock-duration-minutes: 30
+
+password:
+  min-length: 8
+  require-uppercase: true
+  require-lowercase: true
+  require-digit: true
+  require-special: false
 
 logging:
   level:

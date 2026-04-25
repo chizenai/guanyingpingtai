@@ -54,10 +54,14 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .antMatchers("/api/auth/**").permitAll()
             .antMatchers("/api/videos/**").permitAll()
             .antMatchers("/api/categories/**").permitAll()
-            .antMatchers("/h2-console/**").permitAll()
+            .antMatchers("/api/danmakus/video/**").permitAll()
+            .antMatchers("/api/comments/video/**").permitAll()
+            .antMatchers("/api/comments/*/replies").permitAll()
+            .antMatchers("/api/users/*/stats").permitAll()
+            .antMatchers("/api/users/*/followings").permitAll()
+            .antMatchers("/api/users/*/followers").permitAll()
             .anyRequest().authenticated();
         
-        http.headers().frameOptions().disable();
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
     }
 }

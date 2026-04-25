@@ -14,7 +14,9 @@
     "pinia": "^2.1.6",
     "axios": "^1.5.0",
     "element-plus": "^2.3.12",
-    "@element-plus/icons-vue": "^2.1.0"
+    "@element-plus/icons-vue": "^2.1.0",
+    "xgplayer": "^3.0.10",
+    "xgplayer-hls": "^3.0.10"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^4.3.4",
